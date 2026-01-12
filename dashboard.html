@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astrea Member System - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+        }
+        body {
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 0;
+        }
+        .sidebar-header {
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+        .sidebar-menu .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 1rem 2rem;
+            transition: all 0.3s;
+        }
+        .sidebar-menu .nav-link:hover,
+        .sidebar-menu .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1rem 1.5rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .badge {
+            padding: 0.5em 0.75em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="sidebar-header">
+                    <i class="bi bi-people-fill" style="font-size: 2.5rem;"></i>
+                    <h4 class="mt-2 mb-0">Astrea</h4>
+                    <small>Member System</small>
+                </div>
+                <nav class="sidebar-menu">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="showMembers()">
+                                <i class="bi bi-people"></i> Data Member
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showAddMember()">
+                                <i class="bi bi-person-plus"></i> Tambah Member
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="logout()">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="px-3 py-2 mt-auto">
+                    <small class="text-white-50">
+                        <i class="bi bi-person-circle"></i> <span id="currentUser"></span>
+                    </small>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div id="alertContainer"></div>
+
+                <!-- Members List -->
+                <div id="membersListSection">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-list-ul"></i> Daftar Member</h5>
+                            <button class="btn btn-light btn-sm" onclick="showAddMember()">
+                                <i class="bi bi-plus-circle"></i> Tambah Member
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Cari member..." onkeyup="searchMembers()">
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="statusFilter" onchange="searchMembers()">
+                                        <option value="">Semua Status</option>
+                                        <option value="Aktif">Aktif</option>
+                                        <option value="Tidak Aktif">Tidak Aktif</option>
+                                        <option value="Tertunda">Tertunda</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Member ID</th>
+                                            <th>Nama</th>
+                                            <th>Email</th>
+                                            <th>No. Telepon</th>
+                                            <th>Tanggal Bergabung</th>
+                                            <th>Status</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="membersTableBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center">Memuat data...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <nav>
+                                <ul class="pagination justify-content-center" id="pagination">
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add/Edit Member Form -->
+                <div id="memberFormSection" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-person-plus"></i> <span id="formTitle">Tambah Member</span></h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="memberForm">
+                                <input type="hidden" id="memberId">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="nama" class="form-label">Nama Lengkap *</label>
+                                        <input type="text" class="form-control" id="nama" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email" class="form-label">Email *</label>
+                                        <input type="email" class="form-control" id="email" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="noTelepon" class="form-label">No. Telepon *</label>
+                                        <input type="text" class="form-control" id="noTelepon" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tanggalLahir" class="form-label">Tanggal Lahir *</label>
+                                        <input type="date" class="form-control" id="tanggalLahir" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="jenisKelamin" class="form-label">Jenis Kelamin *</label>
+                                        <select class="form-select" id="jenisKelamin" required>
+                                            <option value="">Pilih...</option>
+                                            <option value="Laki-laki">Laki-laki</option>
+                                            <option value="Perempuan">Perempuan</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="status" class="form-label">Status</label>
+                                        <select class="form-select" id="status">
+                                            <option value="Tertunda">Tertunda</option>
+                                            <option value="Aktif">Aktif</option>
+                                            <option value="Tidak Aktif">Tidak Aktif</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="alamat" class="form-label">Alamat *</label>
+                                    <textarea class="form-control" id="alamat" rows="3" required></textarea>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary" onclick="showMembers()">
+                                        <i class="bi bi-arrow-left"></i> Kembali
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Simpan
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="config.js"></script>
+    <script>
+        // API URL diambil dari config.js
+        const API_BASE_URL = API_ENDPOINTS.MEMBER.BASE;
+        let currentPage = 1;
+        let totalPages = 1;
+
+        // Check authentication
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('currentUser').textContent = user.username || 'User';
+            loadMembers();
+        });
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            };
+        }
+
+        function showAlert(message, type = 'danger') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        async function loadMembers(page = 1) {
+            try {
+                const search = document.getElementById('searchInput')?.value || '';
+                const status = document.getElementById('statusFilter')?.value || '';
+                
+                const params = new URLSearchParams({
+                    page: page,
+                    limit: 10,
+                    ...(search && { search }),
+                    ...(status && { status })
+                });
+
+                const response = await fetch(`${API_BASE_URL}?${params}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayMembers(data.data);
+                    currentPage = data.pagination.page;
+                    totalPages = data.pagination.pages;
+                    updatePagination();
+                } else {
+                    showAlert('Gagal memuat data member');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan. Pastikan member-service berjalan.');
+                console.error('Load members error:', error);
+            }
+        }
+
+        function displayMembers(members) {
+            const tbody = document.getElementById('membersTableBody');
+            
+            if (members.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada data member</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = members.map(member => {
+                const statusClass = {
+                    'Aktif': 'success',
+                    'Tidak Aktif': 'danger',
+                    'Tertunda': 'warning'
+                }[member.status] || 'secondary';
+
+                const joinDate = new Date(member.tanggalBergabung).toLocaleDateString('id-ID');
+                
+                return `
+                    <tr>
+                        <td><strong>${member.memberId}</strong></td>
+                        <td>${member.nama}</td>
+                        <td>${member.email}</td>
+                        <td>${member.noTelepon}</td>
+                        <td>${joinDate}</td>
+                        <td><span class="badge bg-${statusClass}">${member.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editMember('${member._id}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteMember('${member._id}', '${member.nama}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updatePagination() {
+            const pagination = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            if (currentPage > 1) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadMembers(${currentPage - 1})">Previous</a></li>`;
+            }
+            
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="loadMembers(${i})">${i}</a>
+                </li>`;
+            }
+            
+            if (currentPage < totalPages) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadMembers(${currentPage + 1})">Next</a></li>`;
+            }
+            
+            pagination.innerHTML = html;
+        }
+
+        function searchMembers() {
+            loadMembers(1);
+        }
+
+        function showMembers() {
+            document.getElementById('membersListSection').style.display = 'block';
+            document.getElementById('memberFormSection').style.display = 'none';
+            loadMembers();
+        }
+
+        function showAddMember() {
+            document.getElementById('membersListSection').style.display = 'none';
+            document.getElementById('memberFormSection').style.display = 'block';
+            document.getElementById('formTitle').textContent = 'Tambah Member';
+            document.getElementById('memberForm').reset();
+            document.getElementById('memberId').value = '';
+        }
+
+        async function editMember(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const member = data.data;
+                    document.getElementById('memberId').value = member._id;
+                    document.getElementById('nama').value = member.nama;
+                    document.getElementById('email').value = member.email;
+                    document.getElementById('noTelepon').value = member.noTelepon;
+                    document.getElementById('alamat').value = member.alamat;
+                    document.getElementById('tanggalLahir').value = new Date(member.tanggalLahir).toISOString().split('T')[0];
+                    document.getElementById('jenisKelamin').value = member.jenisKelamin;
+                    document.getElementById('status').value = member.status;
+                    
+                    document.getElementById('formTitle').textContent = 'Edit Member';
+                    document.getElementById('membersListSection').style.display = 'none';
+                    document.getElementById('memberFormSection').style.display = 'block';
+                } else {
+                    showAlert('Gagal memuat data member');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan saat memuat data');
+                console.error('Edit member error:', error);
+            }
+        }
+
+        async function deleteMember(id, nama) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus member ${nama}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Member berhasil dihapus', 'success');
+                    loadMembers();
+                } else {
+                    showAlert(data.message || 'Gagal menghapus member');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan saat menghapus member');
+                console.error('Delete member error:', error);
+            }
+        }
+
+        document.getElementById('memberForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const memberId = document.getElementById('memberId').value;
+            const memberData = {
+                nama: document.getElementById('nama').value,
+                email: document.getElementById('email').value,
+                noTelepon: document.getElementById('noTelepon').value,
+                alamat: document.getElementById('alamat').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                jenisKelamin: document.getElementById('jenisKelamin').value,
+                status: document.getElementById('status').value
+            };
+
+            try {
+                const url = memberId ? `${API_BASE_URL}/${memberId}` : API_BASE_URL;
+                const method = memberId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(memberData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(memberId ? 'Member berhasil diupdate' : 'Member berhasil ditambahkan', 'success');
+                    showMembers();
+                } else {
+                    showAlert(data.message || 'Gagal menyimpan member');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan saat menyimpan member');
+                console.error('Save member error:', error);
+            }
+        });
+
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
